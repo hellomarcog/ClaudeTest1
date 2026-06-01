@@ -4,623 +4,825 @@
 <meta charset="UTF-8">
 <title>ANIME INTERFACE GENERATOR</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #000; overflow: hidden; width: 100vw; height: 100vh; }
-#c { display: block; }
-#controls {
-  position: fixed; bottom: 16px; right: 16px; z-index: 100;
-  display: flex; gap: 8px;
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;overflow:hidden;width:100vw;height:100vh;font-family:'Courier New',monospace;}
+#cw{position:absolute;top:0;left:0;right:0;bottom:78px;}
+#c{display:block;width:100%;height:100%;cursor:crosshair;}
+#ctrl{
+  position:fixed;bottom:0;left:0;right:0;height:78px;
+  background:#000;border-top:1px solid var(--pc,#00ff41);
+  display:flex;align-items:center;gap:0;padding:0 14px;overflow-x:auto;
 }
-.btn {
-  background: rgba(0,0,0,0.85);
-  border: 1px solid #00ff41; color: #00ff41;
-  padding: 7px 16px;
-  font-family: 'Courier New', monospace; font-size: 10px;
-  letter-spacing: 2px; cursor: pointer; text-transform: uppercase;
-  text-shadow: 0 0 8px #00ff41;
-  box-shadow: 0 0 8px rgba(0,255,65,0.25), inset 0 0 8px rgba(0,255,65,0.05);
-  transition: all 0.1s;
+.sep{width:1px;height:44px;background:var(--pc,#00ff41);opacity:.2;margin:0 10px;flex-shrink:0;}
+#nav{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.nav-btn{
+  background:transparent;border:1px solid var(--pc,#00ff41);color:var(--pc,#00ff41);
+  width:26px;height:26px;font-family:'Courier New',monospace;font-size:11px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  text-shadow:0 0 6px var(--pc,#00ff41);
 }
-.btn:hover { background: rgba(0,255,65,0.08); box-shadow: 0 0 14px rgba(0,255,65,0.5); }
-.btn:active { transform: scale(0.97); }
-#hint {
-  position: fixed; bottom: 16px; left: 16px; z-index: 100;
-  color: #004d14; font-family: 'Courier New', monospace; font-size: 9px;
-  letter-spacing: 1px;
+.nav-btn:hover{background:rgba(0,255,65,.1);}
+#comp-name{
+  color:var(--pc,#00ff41);font-size:8px;letter-spacing:2px;
+  text-shadow:0 0 8px var(--pc,#00ff41);width:100px;text-align:center;
 }
+.sld-group{display:flex;flex-direction:column;gap:5px;flex-shrink:0;}
+.sld-label{
+  color:var(--pc,#00ff41);font-size:6.5px;letter-spacing:1.5px;opacity:.75;
+  display:flex;justify-content:space-between;width:130px;
+}
+.sld-label span{opacity:.5;}
+input[type=range]{
+  -webkit-appearance:none;width:130px;height:3px;
+  background:var(--dim,#003d10);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:10px;height:10px;
+  background:var(--pc,#00ff41);box-shadow:0 0 6px var(--pc,#00ff41);cursor:pointer;
+}
+.act-btn{
+  background:transparent;border:1px solid var(--pc,#00ff41);color:var(--pc,#00ff41);
+  padding:6px 10px;font-family:'Courier New',monospace;font-size:7.5px;
+  letter-spacing:1.5px;cursor:pointer;text-transform:uppercase;
+  text-shadow:0 0 6px var(--pc,#00ff41);flex-shrink:0;white-space:nowrap;
+}
+.act-btn:hover{background:rgba(0,255,65,.08);}
+.act-btn:active{transform:scale(.97);}
+#pal-wrap{display:flex;flex-direction:column;gap:5px;flex-shrink:0;align-items:center;}
+.pal-label{color:var(--pc,#00ff41);font-size:6.5px;letter-spacing:1.5px;opacity:.75;}
+#pal-row{display:flex;gap:5px;}
+.pd{width:13px;height:13px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .1s;}
+.pd.on{border-color:#fff;}
+#ul-wrap{position:relative;flex-shrink:0;}
+#mf{display:none;}
+.ul-lbl{
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+  border:1px solid var(--pc,#00ff41);padding:5px 9px;
+  color:var(--pc,#00ff41);font-size:7.5px;letter-spacing:1.5px;
+  text-transform:uppercase;text-shadow:0 0 6px var(--pc,#00ff41);
+}
+.ul-lbl:hover{background:rgba(0,255,65,.08);}
+#mname{font-size:5.5px;opacity:.55;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="controls">
-  <button class="btn" onclick="generate()">&#9654; GENERATE</button>
-  <button class="btn" onclick="exportPNG()">EXPORT PNG</button>
+<div id="cw"><canvas id="c"></canvas></div>
+<div id="ctrl">
+  <div id="nav">
+    <button class="nav-btn" onclick="prevComp()">◀</button>
+    <div id="comp-name">BAR METERS</div>
+    <button class="nav-btn" onclick="nextComp()">▶</button>
+  </div>
+  <div class="sep"></div>
+  <div class="sld-group">
+    <div class="sld-label"><span>SIMPLE</span>DETAIL<span>COMPLEX</span></div>
+    <input type="range" id="sl-det" min="0" max="100" value="50" oninput="S.detail=this.value/100;render()">
+  </div>
+  <div class="sep"></div>
+  <div class="sld-group">
+    <div class="sld-label"><span>FUTURE</span>STYLE<span>RETRO</span></div>
+    <input type="range" id="sl-ret" min="0" max="100" value="70" oninput="S.retro=this.value/100;render()">
+  </div>
+  <div class="sep"></div>
+  <div id="pal-wrap">
+    <div class="pal-label">PALETTE</div>
+    <div id="pal-row"></div>
+  </div>
+  <div class="sep"></div>
+  <div id="ul-wrap">
+    <label class="ul-lbl" for="mf">↑ 3D MODEL<span id="mname">OBJ / STL</span></label>
+    <input type="file" id="mf" accept=".obj,.stl">
+  </div>
+  <div class="sep"></div>
+  <button class="act-btn" onclick="randomize()">⟳ RANDOM</button>
+  <button class="act-btn" onclick="exportPNG()">↓ PNG</button>
 </div>
-<div id="hint">PRESS SPACEBAR TO GENERATE</div>
 <script>
-// ============================================================
-//  ANIME INTERFACE GENERATOR
-// ============================================================
-
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+// ── STATE ────────────────────────────────────────────────────
+const S={
+  comp:0, pal:0, detail:.5, retro:.7,
+  model:null, modelRot:{x:.3,y:.5},
+  drag:false, lmx:0, lmy:0,
+};
+// derived (set before each render)
+let CP,GM,LW;
 
 // ── PALETTES ─────────────────────────────────────────────────
-const PALETTES = [
-  { name:'phosphor-green', primary:'#00ff41', secondary:'#33ff66', accent:'#ffaa00', dim:'#003d10', glow:'#00ff41' },
-  { name:'amber-crt',      primary:'#ffaa00', secondary:'#ffcc44', accent:'#ff4422', dim:'#3d2800', glow:'#ffaa00' },
-  { name:'eva-red',        primary:'#ff3300', secondary:'#ff6600', accent:'#00ffcc', dim:'#3d0800', glow:'#ff3300' },
-  { name:'teal-ops',       primary:'#00ffcc', secondary:'#00aaff', accent:'#ff8800', dim:'#003d33', glow:'#00ffcc' },
-  { name:'cold-blue',      primary:'#00aaff', secondary:'#6699ff', accent:'#ff2266', dim:'#001a33', glow:'#00aaff' },
+const PALS=[
+  {name:'phosphor', primary:'#00ff41',secondary:'#33ff66',accent:'#ffaa00',dim:'#003d10'},
+  {name:'amber',    primary:'#ffaa00',secondary:'#ffcc44',accent:'#ff4422',dim:'#3d2800'},
+  {name:'eva-red',  primary:'#ff3300',secondary:'#ff6600',accent:'#00ffcc',dim:'#3d0800'},
+  {name:'teal',     primary:'#00ffcc',secondary:'#00aaff',accent:'#ff8800',dim:'#003d33'},
+  {name:'blue',     primary:'#00aaff',secondary:'#6699ff',accent:'#ff2266',dim:'#001a33'},
 ];
 
 // ── VOCABULARY ───────────────────────────────────────────────
-const V = {
-  sys:   ['SYNC','LINK','NODE','CORE','UNIT','CELL','AXIS','GRID','FLUX','PULSE','PHASE','DELTA','SIGMA','OMEGA','ALPHA','BETA'],
-  stat:  ['ACTIVE','ONLINE','STANDBY','ALERT','NOMINAL','CRITICAL','LOCKED','ARMED','READY','INIT','ERROR','VERIFY'],
-  field: ['AZ','EL','VEL','ALT','POS','HDG','PWR','TEMP','PRES','FREQ','AMP','GAIN','SNR','RNG','BRG','TGT'],
-  unit:  ['kts','m/s','deg','Hz','kPa','°C','dB','GHz','kW','MJ','μV','mA'],
-  neuro: ['CORTEX','SYNAPSE','NEURON','AXON','DENDRITE','GANGLION','CEREBRUM','MEDULLA','THALAMUS','CORPUS','CALLOSUM'],
-  chem:  ['FERMIUM-100','NOBELIUM-102','BERKELIUM-97','CALIFORNIUM-98','EINSTEINIUM-99','MENDELEVIUM-101','CURIUM-96'],
-  misc:  ['EXELION','GRAVITON','NEUTRON','TACHYON','LEPTON','GLUON','BOSON','QUARK','HIGGS','MESON'],
-  pilot: ['IKARI','AYANAMI','LANGLEY','KATSURAGI','IBUKI','HYUGA','AOBA','FUYUTSUKI'],
-  name:  ['MAGI','NERV','SEELE','GEHIRN','LILITH','ADAM','REI','KAWORU'],
+const V={
+  sys:  ['SYNC','LINK','NODE','CORE','UNIT','CELL','AXIS','GRID','FLUX','PULSE','PHASE','DELTA','SIGMA','OMEGA','ALPHA','BETA'],
+  stat: ['ACTIVE','ONLINE','STANDBY','ALERT','NOMINAL','CRITICAL','LOCKED','ARMED','READY','INIT','ERROR','VERIFY'],
+  field:['AZ','EL','VEL','ALT','POS','HDG','PWR','TEMP','PRES','FREQ','AMP','GAIN','SNR','RNG','BRG','TGT'],
+  unit: ['kts','m/s','deg','Hz','kPa','°C','dB','GHz','kW','MJ','μV','mA'],
+  neuro:['CORTEX','SYNAPSE','NEURON','AXON','DENDRITE','GANGLION','CEREBRUM','MEDULLA','THALAMUS','CORPUS','CALLOSUM'],
+  chem: ['FERMIUM-100','NOBELIUM-102','BERKELIUM-97','CALIFORNIUM-98','EINSTEINIUM-99','CURIUM-96'],
+  misc: ['EXELION','GRAVITON','NEUTRON','TACHYON','LEPTON','GLUON','BOSON','QUARK','HIGGS','MESON'],
+  pilot:['IKARI','AYANAMI','LANGLEY','KATSURAGI','IBUKI','HYUGA','AOBA','FUYUTSUKI'],
+  name: ['MAGI','NERV','SEELE','GEHIRN','LILITH','ADAM','REI','KAWORU'],
 };
 
 // ── UTILS ────────────────────────────────────────────────────
-const rnd    = a => a[0|Math.random()*a.length];
-const ri     = (a,b) => (0|Math.random()*(b-a+1))+a;
-const rf     = (a,b) => Math.random()*(b-a)+a;
-const lerp   = (a,b,t) => a+(b-a)*t;
-const rhex   = n => [...Array(n)].map(()=>(0|Math.random()*16).toString(16)).join('').toUpperCase();
-const pad2   = n => String(n).padStart(2,'0');
-const pad3   = n => String(n).padStart(3,'0');
-const fakeID = () => `${rhex(2)}-${rhex(4)}-${ri(100,999)}`;
+const rnd  = a=>a[0|Math.random()*a.length];
+const ri   = (a,b)=>(0|Math.random()*(b-a+1))+a;
+const rf   = (a,b)=>Math.random()*(b-a)+a;
+const lerp = (a,b,t)=>a+(b-a)*t;
+const rhex = n=>[...Array(n)].map(()=>(0|Math.random()*16).toString(16)).join('').toUpperCase();
+const p2   = n=>String(n).padStart(2,'0');
+const p3   = n=>String(n).padStart(3,'0');
+const fid  = ()=>`${rhex(2)}-${rhex(4)}-${ri(100,999)}`;
+// detail-scaled count: returns value between lo (detail=0) and hi (detail=1)
+const det  = (lo,hi)=>Math.max(1,Math.round(lerp(lo,hi,S.detail)));
+
+// ── CANVAS ───────────────────────────────────────────────────
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
 
 // ── DRAW HELPERS ─────────────────────────────────────────────
 function gLine(x1,y1,x2,y2,color,lw=1,blur=6){
-  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=lw;
-  ctx.shadowColor=color; ctx.shadowBlur=blur;
-  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lw*LW;
+  ctx.shadowColor=color;ctx.shadowBlur=blur*GM;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();
 }
-function gText(text,x,y,color,size,blur=8,align='left'){
-  ctx.save(); ctx.font=`${size}px 'Courier New',monospace`;
-  ctx.textAlign=align; ctx.fillStyle=color;
-  ctx.shadowColor=color; ctx.shadowBlur=blur;
-  ctx.fillText(text,x,y); ctx.restore();
+function gText(t,x,y,color,size,blur=8,align='left'){
+  ctx.save();ctx.font=`${size}px 'Courier New',monospace`;
+  ctx.textAlign=align;ctx.fillStyle=color;
+  ctx.shadowColor=color;ctx.shadowBlur=blur*GM;
+  ctx.fillText(t,x,y);ctx.restore();
 }
 function gRect(x,y,w,h,color,lw=1,blur=6){
-  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=lw;
-  ctx.shadowColor=color; ctx.shadowBlur=blur;
-  ctx.strokeRect(x+.5,y+.5,w-1,h-1); ctx.restore();
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lw*LW;
+  ctx.shadowColor=color;ctx.shadowBlur=blur*GM;
+  ctx.strokeRect(x+.5,y+.5,w-1,h-1);ctx.restore();
 }
-function fillRect(x,y,w,h,color,blur=0){
-  ctx.save(); ctx.fillStyle=color;
-  if(blur){ctx.shadowColor=color;ctx.shadowBlur=blur;}
-  ctx.fillRect(x,y,w,h); ctx.restore();
+function fRect(x,y,w,h,color,blur=0){
+  ctx.save();ctx.fillStyle=color;
+  if(blur){ctx.shadowColor=color;ctx.shadowBlur=blur*GM;}
+  ctx.fillRect(x,y,w,h);ctx.restore();
 }
-
-// Panel border with corner notches and optional title
-function panelBorder(x,y,w,h,p,title){
-  // Main border
+function panelBorder(x,y,w,h,title){
+  // futuristic: dashed, thin; retro: solid, thick glow
   ctx.save();
-  ctx.strokeStyle=p.primary; ctx.lineWidth=1;
-  ctx.shadowColor=p.primary; ctx.shadowBlur=10;
+  ctx.strokeStyle=CP.primary;ctx.lineWidth=lerp(.5,1.2,S.retro)*LW;
+  ctx.shadowColor=CP.primary;ctx.shadowBlur=lerp(3,12,S.retro);
+  if(S.retro<.4) ctx.setLineDash([6,3]);
   ctx.strokeRect(x+.5,y+.5,w-1,h-1);
   ctx.restore();
-  // Corner ticks
-  const cs=10;
-  [[x,y],[x+w-cs,y],[x,y+h-cs],[x+w-cs,y+h-cs]].forEach(([cx2,cy2])=>{
-    fillRect(cx2,cy2,cs,2,p.primary,4);
-    fillRect(cx2,cy2,2,cs,p.primary,4);
-  });
-  // Title chip
+  // corner notches (only in retro)
+  if(S.retro>.3){
+    const cs=lerp(4,10,S.retro);
+    [[x,y],[x+w-cs,y],[x,y+h-cs],[x+w-cs,y+h-cs]].forEach(([cx2,cy2])=>{
+      fRect(cx2,cy2,cs,1.5,CP.primary,3);
+      fRect(cx2,cy2,1.5,cs,CP.primary,3);
+    });
+  }
   if(title){
     const pad=14;
-    ctx.save();
-    ctx.font=`9px 'Courier New',monospace`;
+    ctx.save();ctx.font=`9px 'Courier New',monospace`;
     const tw=ctx.measureText(title).width+12;
-    fillRect(x+pad,y-1,tw,2,p.primary,4);
-    fillRect(x+pad+1,y-5,tw-2,10,'#000',0);
-    gText(title,x+pad+6,y+4,p.primary,9,6);
+    fRect(x+pad,y-1,tw,2,CP.primary,3);
+    fRect(x+pad+1,y-5,tw-2,10,'#000',0);
+    gText(title,x+pad+6,y+4,CP.primary,9,5);
     ctx.restore();
   }
 }
 
 // ── COMPONENTS ───────────────────────────────────────────────
 
-// 1. BAR METERS  (Mental Toxicity style)
-function compBarMeters(x,y,w,h,p){
-  const hdr = `${rnd(['MENTAL','SYNC','SIGNAL','POWER','NEURAL'])} ${rnd(['TOXICITY','LEVEL','ANALYSIS','MONITOR','INDEX'])} DISPLAY`;
-  panelBorder(x,y,w,h,p,hdr);
-  const pad=12, ix=x+pad, iw=w-pad*2;
-  const iy=y+16, ih=h-26;
-  const elapsed=`ELAPSED TIME: ${ri(10,999)} min.`;
-  const purity =`L.C.L. PURITY : ${(99+Math.random()).toFixed(7)}%`;
-  gText(elapsed,ix,iy+10,p.accent,7,5);
-  gText(purity,ix+iw*.55,iy+10,p.accent,7,5);
-
-  const count=Math.min(ri(3,6), Math.floor((ih-24)/26));
-  const barX=ix+72, barW=iw-76;
-  const scaleY=iy+20;
-  // Scale
-  ['−100','−10','+0','+10','+16'].forEach((lbl,i)=>{
-    const positions=[0,.4,.55,.7,.83];
-    gText(lbl,barX+positions[i]*barW,scaleY,p.primary,6,3);
+function compBarMeters(x,y,w,h){
+  const hdr=`${rnd(['MENTAL','SYNC','SIGNAL','POWER','NEURAL'])} ${rnd(['TOXICITY','LEVEL','ANALYSIS','MONITOR'])} DISPLAY`;
+  panelBorder(x,y,w,h,hdr);
+  const pad=14,ix=x+pad,iw=w-pad*2,iy=y+18,ih=h-28;
+  gText(`ELAPSED TIME: ${ri(10,999)} min.`,ix,iy+10,CP.accent,7,5);
+  gText(`L.C.L. PURITY : ${(99+Math.random()).toFixed(7)}%`,ix+iw*.52,iy+10,CP.accent,7,5);
+  const count=Math.min(det(2,6),Math.floor((ih-28)/28));
+  const barX=ix+76,barW=iw-80;
+  ['−100','−10','+0','+10','+16'].forEach((l,i)=>{
+    gText(l,barX+[0,.4,.55,.7,.83][i]*barW,iy+20,CP.primary,6,3);
   });
-  gText('{ CAUTION }',barX+.62*barW,scaleY+9,p.accent,6,4);
-  gText('{ DANGER', barX+.78*barW,scaleY+9,p.secondary,6,4);
-
+  gText('{ CAUTION }',barX+.62*barW,iy+29,CP.accent,6,4);
+  gText('{ DANGER',barX+.78*barW,iy+29,CP.secondary,6,4);
   for(let i=0;i<count;i++){
-    const ry=iy+28+i*(ih-28)/count;
-    const bh=14;
-    const val=rf(.05,.85);
-    gText('SUBJECT',ix,ry+8,p.primary,7,4);
-    gText(pad2(i),ix,ry+20,p.primary,14,10);
-    gText(rnd(['FIRST','SECOND','THIRD','FOURTH'])+' .C',ix,ry+30,p.primary,6,3);
-    // Bar segments
-    const segCount=Math.floor(barW/4);
-    for(let s=0;s<segCount;s++){
-      const t=s/segCount;
-      if(t>val) continue;
+    const ry=iy+36+i*(ih-36)/count,bh=14,val=rf(.05,.85);
+    gText('SUBJECT',ix,ry+8,CP.primary,7,4);
+    gText(p2(i),ix,ry+21,CP.primary,14,10);
+    gText(rnd(['FIRST','SECOND','THIRD','FOURTH'])+' .C',ix,ry+31,CP.primary,6,3);
+    const segs=Math.floor(barW/4);
+    for(let s=0;s<segs;s++){
+      const t=s/segs;if(t>val)continue;
       let r2,g2,b2;
       if(t<.25){r2=0;g2=180;b2=200;}
       else if(t<.5){r2=0;g2=80;b2=220;}
       else if(t<.72){r2=60;g2=0;b2=200;}
       else{r2=160;g2=0;b2=180;}
       ctx.save();ctx.fillStyle=`rgb(${r2},${g2},${b2})`;
-      ctx.shadowColor=`rgb(${r2},${g2},${b2})`;ctx.shadowBlur=3;
+      ctx.shadowColor=`rgb(${r2},${g2},${b2})`;ctx.shadowBlur=3*GM;
       ctx.fillRect(barX+t*barW,ry+6,3,bh);ctx.restore();
     }
-    const zx=barX+.55*barW;
-    gLine(zx,ry+4,zx,ry+6+bh+2,p.primary,1,4);
-    gLine(barX+.7*barW,ry+2,barX+.7*barW,ry+6+bh+4,p.accent,1,4);
+    gLine(barX+.55*barW,ry+4,barX+.55*barW,ry+22,CP.primary,1,4);
+    gLine(barX+.7*barW,ry+2,barX+.7*barW,ry+24,CP.accent,1,4);
   }
 }
 
-// 2. DATA TABLE  (EVA synapse style)
-function compDataTable(x,y,w,h,p){
+function compDataTable(x,y,w,h){
   const sys=[rnd(['SYNAPSE','NEURAL','CORTEX','AXON']),rnd(['SYNAPSE','NEURAL','CORTEX','AXON'])];
-  panelBorder(x,y,w,h,p,`${sys[0]}-L / ${sys[1]}-R ANALYSIS`);
-  const pad=10,ix=x+pad,iw=w-pad*2,iy=y+16,ih=h-24;
-  const c0=ix, c1=ix+iw*.3, c2=ix+iw*.52, c3=ix+iw*.82;
-  gText(`${sys[0]}-L`,c0,iy+10,p.accent,8,6);
-  gText(`SGL ${pad2(ri(0,9))}`,c0+40,iy+10,p.primary,7,3);
-  gText(`NOR ${pad2(ri(0,9))}`,c0+70,iy+10,p.primary,7,3);
-  gText(`${sys[1]}-R`,c2,iy+10,p.accent,8,6);
-  const rows=Math.min(ri(7,11),Math.floor((ih-16)/11));
-  const labels=[...V.neuro].sort(()=>Math.random()-.5).slice(0,rows);
-  labels.forEach((lbl,i)=>{
-    const ry=iy+20+i*(ih-20)/rows;
-    const pre=rnd(['L','R','B']);
-    gText(`${pre}-${lbl}`,c0,ry,p.primary,7,4);
-    gText(`${ri(0,99).toString().padStart(2,'0')}.${ri(0,9)}`,c1,ry,p.secondary,7,4,'right');
-    gText(`${pre}-${rnd(V.neuro)}`,c2,ry,p.primary,7,4);
-    gText(`${ri(0,99).toString().padStart(2,'0')}.${ri(0,9)}`,c3,ry,p.secondary,7,4,'right');
+  panelBorder(x,y,w,h,`${sys[0]}-L / ${sys[1]}-R ANALYSIS`);
+  const pad=12,ix=x+pad,iw=w-pad*2,iy=y+18,ih=h-26;
+  const c0=ix,c1=ix+iw*.3,c2=ix+iw*.52,c3=ix+iw*.85;
+  gText(`${sys[0]}-L`,c0,iy+11,CP.accent,9,6);
+  gText(`SGL ${p2(ri(0,9))}`,c0+44,iy+11,CP.primary,7,3);
+  gText(`NOR ${p2(ri(0,9))}`,c0+78,iy+11,CP.primary,7,3);
+  gText(`${sys[1]}-R`,c2,iy+11,CP.accent,9,6);
+  const rows=Math.min(det(5,12),Math.floor((ih-18)/11));
+  [...V.neuro].sort(()=>Math.random()-.5).slice(0,rows).forEach((lbl,i)=>{
+    const ry=iy+22+i*(ih-22)/rows,pre=rnd(['L','R','B']);
+    gText(`${pre}-${lbl}`,c0,ry,CP.primary,7,4);
+    gText(`${ri(0,99).toString().padStart(2,'0')}.${ri(0,9)}`,c1,ry,CP.secondary,7,4,'right');
+    gText(`${pre}-${rnd(V.neuro)}`,c2,ry,CP.primary,7,4);
+    gText(`${ri(0,99).toString().padStart(2,'0')}.${ri(0,9)}`,c3,ry,CP.secondary,7,4,'right');
   });
-  gLine(ix+iw*.5,iy,ix+iw*.5,iy+ih,p.primary,.5,2);
-  // Proto labels
-  gText(`PROTO\nNEUR`,c3+4,iy+10,p.primary,7,4);
+  gLine(ix+iw*.5,iy,ix+iw*.5,iy+ih,CP.primary,.5,2);
 }
 
-// 3. RADAR RETICLE
-function compRadar(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['TARGET ACQUISITION','TACTICAL DISPLAY','PROXIMITY SCAN','SENSOR SWEEP']));
-  const cx=x+w/2, cy=y+h/2, r=Math.min(w,h)*.42;
-  // Rings
-  for(let i=1;i<=ri(4,7);i++){
-    const ri2=r*i/ri(4,7);
-    ctx.save();ctx.beginPath();ctx.arc(cx,cy,ri2,0,Math.PI*2);
-    ctx.strokeStyle=p.primary;ctx.lineWidth=i===1?1.5:.5;
-    ctx.shadowColor=p.primary;ctx.shadowBlur=i===1?8:2;
-    ctx.globalAlpha=i===1?1:.4;ctx.stroke();ctx.restore();
+function compRadar(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['TARGET ACQUISITION','TACTICAL DISPLAY','PROXIMITY SCAN','SENSOR SWEEP']));
+  const cx=x+w/2,cy=y+h/2,r=Math.min(w,h)*.42;
+  const rings=det(3,8);
+  for(let i=1;i<=rings;i++){
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,r*i/rings,0,Math.PI*2);
+    ctx.strokeStyle=CP.primary;ctx.lineWidth=i===rings?1.5:.5;
+    ctx.shadowColor=CP.primary;ctx.shadowBlur=(i===rings?8:2)*GM;
+    ctx.globalAlpha=i===rings?1:.4;ctx.stroke();ctx.restore();
   }
-  // Spokes
-  const spokes=ri(8,16);
+  const spokes=det(8,20);
   for(let i=0;i<spokes;i++){
     const a=(i/spokes)*Math.PI*2;
-    ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.5;
-    ctx.globalAlpha=.3;ctx.shadowColor=p.primary;ctx.shadowBlur=2;
-    ctx.beginPath();ctx.moveTo(cx,cy);
-    ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.stroke();ctx.restore();
+    ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.5;ctx.globalAlpha=.25;
+    ctx.shadowColor=CP.primary;ctx.shadowBlur=2*GM;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.stroke();ctx.restore();
   }
-  // Crosshairs
-  gLine(cx-r,cy,cx+r,cy,p.primary,.5,2);
-  gLine(cx,cy-r,cx,cy+r,p.primary,.5,2);
-  // Blips
-  for(let i=0;i<ri(2,6);i++){
-    const a=Math.random()*Math.PI*2, d=Math.random()*r*.9;
-    ctx.save();ctx.fillStyle=p.accent;ctx.shadowColor=p.accent;ctx.shadowBlur=12;
+  gLine(cx-r,cy,cx+r,cy,CP.primary,.5,2);
+  gLine(cx,cy-r,cx,cy+r,CP.primary,.5,2);
+  for(let i=0;i<det(2,7);i++){
+    const a=Math.random()*Math.PI*2,d=Math.random()*r*.9;
+    ctx.save();ctx.fillStyle=CP.accent;ctx.shadowColor=CP.accent;ctx.shadowBlur=12*GM;
     ctx.beginPath();ctx.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,3,0,Math.PI*2);ctx.fill();ctx.restore();
   }
-  // Center dot
-  ctx.save();ctx.fillStyle=p.primary;ctx.shadowColor=p.primary;ctx.shadowBlur=14;
+  ctx.save();ctx.fillStyle=CP.primary;ctx.shadowColor=CP.primary;ctx.shadowBlur=14*GM;
   ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fill();ctx.restore();
-  // Notations
-  gText(`T-D:${ri(1,9)} * ${ri(10,99)}.${ri(10,99)}Σ`,x+w-8,y+22,p.secondary,7,4,'right');
-  gText(`DM${ri(1,9)}-${ri(1000,9999)} ${ri(10,99)}H`,x+w-8,y+33,p.secondary,7,4,'right');
-  gText(`T-MAN"${rnd(['Nø','Aα','Bβ','Cγ'])}"; ${ri(1,9)}`,x+8,y+h-10,p.secondary,7,4);
+  gText(`T-D:${ri(1,9)} * ${ri(10,99)}.${ri(10,99)}Σ`,x+w-8,y+22,CP.secondary,7,4,'right');
+  gText(`DM${ri(1,9)}-${ri(1000,9999)} ${ri(10,99)}H`,x+w-8,y+33,CP.secondary,7,4,'right');
+  gText(`T-MAN"${rnd(['Nø','Aα','Bβ','Cγ'])}"; ${ri(1,9)}`,x+8,y+h-10,CP.secondary,7,4);
 }
 
-// 4. OSCILLOSCOPE
-function compOscilloscope(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['WAVE ANALYSIS','SIGNAL MONITOR','FREQ PATTERN','OSCILLOSCOPE']));
-  const pad=12,ix=x+pad,iw=w-pad*2,iy=y+20,ih=h-32,midY=iy+ih/2;
-  // Grid
-  ctx.save();ctx.strokeStyle=p.dim;ctx.lineWidth=.5;
-  for(let i=0;i<=8;i++){const gx=ix+(i/8)*iw;ctx.beginPath();ctx.moveTo(gx,iy);ctx.lineTo(gx,iy+ih);ctx.stroke();}
-  for(let i=0;i<=4;i++){const gy=iy+(i/4)*ih;ctx.beginPath();ctx.moveTo(ix,gy);ctx.lineTo(ix+iw,gy);ctx.stroke();}
+function compOscilloscope(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['WAVE ANALYSIS','SIGNAL MONITOR','FREQ PATTERN','OSCILLOSCOPE']));
+  const pad=14,ix=x+pad,iw=w-pad*2,iy=y+22,ih=h-34,midY=iy+ih/2;
+  const gc=det(4,10);
+  ctx.save();ctx.strokeStyle=CP.dim;ctx.lineWidth=.5;
+  for(let i=0;i<=gc*2;i++){const gx=ix+(i/(gc*2))*iw;ctx.beginPath();ctx.moveTo(gx,iy);ctx.lineTo(gx,iy+ih);ctx.stroke();}
+  for(let i=0;i<=gc;i++){const gy=iy+(i/gc)*ih;ctx.beginPath();ctx.moveTo(ix,gy);ctx.lineTo(ix+iw,gy);ctx.stroke();}
   ctx.restore();
-  gLine(ix,midY,ix+iw,midY,p.primary,.5,2);
-  // Two sine waves
-  [{c:p.accent,f:rf(1.5,3),a:rf(.25,.45),ph:Math.random()*Math.PI,lw:2},
-   {c:p.primary,f:rf(2,4),a:rf(.2,.38),ph:Math.random()*Math.PI,lw:1.5}].forEach(wv=>{
-    ctx.save();ctx.strokeStyle=wv.c;ctx.lineWidth=wv.lw;ctx.shadowColor=wv.c;ctx.shadowBlur=8;
+  gLine(ix,midY,ix+iw,midY,CP.primary,.5,2);
+  [{c:CP.accent,f:rf(1.5,3),a:rf(.25,.45),ph:Math.random()*Math.PI,lw:2},
+   {c:CP.primary,f:rf(2,4),a:rf(.2,.38),ph:Math.random()*Math.PI,lw:1.5}].forEach(wv=>{
+    ctx.save();ctx.strokeStyle=wv.c;ctx.lineWidth=wv.lw*LW;ctx.shadowColor=wv.c;ctx.shadowBlur=8*GM;
     ctx.beginPath();
     for(let px=0;px<=iw;px++){
-      const t=px/iw;
-      const wy=midY-Math.sin(t*Math.PI*2*wv.f+wv.ph)*(ih/2)*wv.a;
+      const t=px/iw,wy=midY-Math.sin(t*Math.PI*2*wv.f+wv.ph)*(ih/2)*wv.a;
       px===0?ctx.moveTo(ix+px,wy):ctx.lineTo(ix+px,wy);
     }
     ctx.stroke();
-    // Vertical hash marks
-    ctx.lineWidth=.5;ctx.globalAlpha=.35;
+    ctx.lineWidth=.5*LW;ctx.globalAlpha=.35;
     for(let px=0;px<=iw;px+=14){
-      const t=px/iw;
-      const wy=midY-Math.sin(t*Math.PI*2*wv.f+wv.ph)*(ih/2)*wv.a;
+      const t=px/iw,wy=midY-Math.sin(t*Math.PI*2*wv.f+wv.ph)*(ih/2)*wv.a;
       ctx.beginPath();ctx.moveTo(ix+px,midY);ctx.lineTo(ix+px,wy);ctx.stroke();
     }
     ctx.restore();
   });
-  // Vanishing-point lines right side
-  ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.4;ctx.globalAlpha=.25;ctx.shadowColor=p.primary;ctx.shadowBlur=2;
+  ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.4;ctx.globalAlpha=.22;
   for(let i=0;i<14;i++){
-    const startY=midY+lerp(-ih*.45,ih*.45,i/13);
-    ctx.beginPath();ctx.moveTo(ix+iw*.55,startY);ctx.lineTo(ix+iw+20,midY);ctx.stroke();
+    const sy=midY+lerp(-ih*.45,ih*.45,i/13);
+    ctx.beginPath();ctx.moveTo(ix+iw*.55,sy);ctx.lineTo(ix+iw+20,midY);ctx.stroke();
   }
   ctx.restore();
-  // Labels
-  gText(`${ri(1000,9999)}/${ri(1000,9999)}`,ix+iw,iy+11,p.primary,7,4,'right');
-  gText(fakeID(),ix,iy+11,p.primary,7,4);
-  // K-box
-  const kl=`K${ri(1,9)}`;
-  gRect(ix,iy+ih-16,28,14,p.primary,1,4);
-  gText(kl,ix+3,iy+ih-5,p.primary,7,4);
+  gText(`${ri(1000,9999)}/${ri(1000,9999)}`,ix+iw,iy+11,CP.primary,7,4,'right');
+  gText(fid(),ix,iy+11,CP.primary,7,4);
+  gRect(ix,iy+ih-16,28,14,CP.primary,1,4);
+  gText(`K${ri(1,9)}`,ix+3,iy+ih-5,CP.primary,7,4);
 }
 
-// 5. FAN GRAPH  (Psychographic display)
-function compFanGraph(x,y,w,h,p){
-  const pname=`${rnd(['S.A.','R.A.','S.I.','M.N.'])}${rnd(V.pilot)} : ${rnd(['EVA','UNIT','MECH'])}-${pad2(ri(0,9))} ${rnd(['PILOT','OPERATOR'])}`;
-  panelBorder(x,y,w,h,p,`PSYCHOGRAPHIC DISPLAY  Phase ${ri(1,8)}`);
-  const pad2x=12,ix=x+pad2x,iw=w-pad2x*2,iy=y+16,ih=h-30;
-  gText(pname,ix+iw/2,iy+11,p.accent,7,5,'center');
-  const count=Math.min(ri(8,12),Math.floor((ih-28)/14));
-  const ox=ix+iw*rf(.45,.6), oy=iy+ih*rf(.72,.92);
+function compFanGraph(x,y,w,h){
+  const pname=`${rnd(['S.A.','R.A.','S.I.','M.N.'])}${rnd(V.pilot)} : ${rnd(['EVA','UNIT','MECH'])}-${p2(ri(0,9))} ${rnd(['PILOT','OPERATOR'])}`;
+  panelBorder(x,y,w,h,`PSYCHOGRAPHIC DISPLAY  Phase ${ri(1,8)}`);
+  const pad=14,ix=x+pad,iw=w-pad*2,iy=y+18,ih=h-32;
+  gText(pname,ix+iw/2,iy+11,CP.accent,7,5,'center');
+  const count=Math.min(det(6,13),Math.floor((ih-30)/14));
+  const ox=ix+iw*rf(.45,.6),oy=iy+ih*rf(.72,.92);
   for(let i=0;i<count;i++){
-    const ly=iy+22+i*(ih-32)/count;
-    const lbl=`LINK ${rnd(['A','B','C','D'])}${count-i}`;
-    gText(lbl,ix,ly,p.primary,8,5);
-    ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.8;
-    ctx.shadowColor=p.primary;ctx.shadowBlur=4;
-    ctx.globalAlpha=.5+.5*(i/count);
-    ctx.beginPath();ctx.moveTo(ix+64,ly-2);ctx.lineTo(ox,oy);ctx.stroke();ctx.restore();
+    const ly=iy+24+i*(ih-34)/count;
+    gText(`LINK ${rnd(['A','B','C','D'])}${count-i}`,ix,ly,CP.primary,8,5);
+    ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.8*LW;
+    ctx.shadowColor=CP.primary;ctx.shadowBlur=4*GM;ctx.globalAlpha=.5+.5*(i/count);
+    ctx.beginPath();ctx.moveTo(ix+66,ly-2);ctx.lineTo(ox,oy);ctx.stroke();ctx.restore();
   }
-  ctx.save();ctx.fillStyle=p.accent;ctx.shadowColor=p.accent;ctx.shadowBlur=18;
+  ctx.save();ctx.fillStyle=CP.accent;ctx.shadowColor=CP.accent;ctx.shadowBlur=18*GM;
   ctx.beginPath();ctx.arc(ox,oy,4,0,Math.PI*2);ctx.fill();ctx.restore();
-  // X axis
   const axY=iy+ih-4;
-  gLine(ix+64,axY,ix+iw,axY,p.primary,1,3);
+  gLine(ix+66,axY,ix+iw,axY,CP.primary,1,3);
   ['-50','-30','-10','+0','+10','+30','+50'].forEach((v,i)=>{
-    const sx=ix+64+(i/6)*(iw-68);
-    gLine(sx,axY,sx,axY+4,p.primary,1,2);
-    gText(v,sx,axY+12,p.primary,6,3,'center');
+    const sx=ix+66+(i/6)*(iw-70);
+    gLine(sx,axY,sx,axY+4,CP.primary,1,2);
+    gText(v,sx,axY+12,CP.primary,6,3,'center');
   });
 }
 
-// 6. NODE TREE  (SYNC display)
-function compNodeTree(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['NETWORK TOPOLOGY','SYNC ARRAY','NODE MATRIX','LINK STATUS']));
-  const pad=10,ix=x+pad,iw=w-pad*2,iy=y+18,ih=h-28;
-  const nw=62,nh=15,levels=Math.min(ri(5,9),Math.floor(ih/22));
+function compNodeTree(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['NETWORK TOPOLOGY','SYNC ARRAY','NODE MATRIX','LINK STATUS']));
+  const pad=12,ix=x+pad,iw=w-pad*2,iy=y+20,ih=h-30;
+  const nw=64,nh=16,levels=Math.min(det(4,10),Math.floor(ih/24));
   const sp=ih/levels;
   for(let i=0;i<levels;i++){
-    const ny=iy+i*sp+sp/2;
-    const off=(i%2===0)?0:iw*.18;
-    const nx=ix+off;
+    const ny=iy+i*sp+sp/2,off=(i%2===0)?0:iw*.18,nx=ix+off;
     const lbl=rnd(V.sys)+' '+rnd(['A','B','C','D','E'])+ri(0,9);
-    fillRect(nx,ny-nh/2,nw,nh,'rgba(0,0,0,.9)',0);
-    gRect(nx,ny-nh/2,nw,nh,p.primary,1,6);
-    gText(lbl,nx+nw/2,ny+4,p.primary,7,4,'center');
-    // Connector
+    fRect(nx,ny-nh/2,nw,nh,'rgba(0,0,0,.9)',0);
+    gRect(nx,ny-nh/2,nw,nh,CP.primary,1,6);
+    gText(lbl,nx+nw/2,ny+4,CP.primary,7,4,'center');
     if(i<levels-1){
       const noff=((i+1)%2===0)?0:iw*.18;
-      gLine(nx+nw/2,ny+nh/2,ix+noff+nw/2,iy+(i+1)*sp+sp/2-nh/2,p.primary,1,3);
+      gLine(nx+nw/2,ny+nh/2,ix+noff+nw/2,iy+(i+1)*sp+sp/2-nh/2,CP.primary,1,3);
     }
-    // Side accent box
     const ax=ix+iw-38;
-    fillRect(ax,ny-nh/2,36,nh,'rgba(0,0,0,.9)',0);
-    gRect(ax,ny-nh/2,36,nh,p.accent,1,5);
-    gText(rhex(4),ax+18,ny+4,p.accent,6,3,'center');
-    // H connector
-    gLine(nx+nw,ny,ax,ny,p.primary,.5,2);
+    fRect(ax,ny-nh/2,36,nh,'rgba(0,0,0,.9)',0);
+    gRect(ax,ny-nh/2,36,nh,CP.accent,1,5);
+    gText(rhex(4),ax+18,ny+4,CP.accent,6,3,'center');
+    gLine(nx+nw,ny,ax,ny,CP.primary,.5,2);
   }
 }
 
-// 7. COUNTDOWN TIMER
-function compCountdown(x,y,w,h,p){
+function compCountdown(x,y,w,h){
   const isDown=Math.random()>.5;
-  panelBorder(x,y,w,h,p,isDown?'TIME REMAINING TO COLLAPSE':'ELAPSED TIME SINCE ACTIVATION');
-  const cx=x+w/2, cy=y+h/2;
-  const timeStr=`${pad3(ri(0,999))},${pad3(ri(0,999))} sec.`;
-  const fs=Math.min(w/9,30);
-  gText(timeStr,cx,cy+10,p.primary,fs,18,'center');
-  const subLabel=`PROTECT NO. ${ri(100,999)}  on ${rnd(V.name)}-${pad2(ri(0,9))} ${rnd(['ORIGINAL','MODIFIED','BACKUP'])}`;
-  gText(subLabel,cx,cy+fs+10,p.accent,7,6,'center');
-  // Decorative tick strips
-  [y+18,y+h-14].forEach(by=>{
-    for(let i=0,bw=w-28;i<bw;i+=5){
-      const active=i%10===0;
-      fillRect(x+14+i,by,4,5,active?p.primary:p.dim,active?4:0);
-    }
+  panelBorder(x,y,w,h,isDown?'TIME REMAINING TO COLLAPSE':'ELAPSED TIME SINCE ACTIVATION');
+  const cx=x+w/2,cy=y+h/2;
+  gText(`${p3(ri(0,999))},${p3(ri(0,999))} sec.`,cx,cy+10,CP.primary,Math.min(w/9,32),18,'center');
+  gText(`PROTECT NO. ${ri(100,999)}  on ${rnd(V.name)}-${p2(ri(0,9))} ${rnd(['ORIGINAL','MODIFIED','BACKUP'])}`,
+    cx,cy+Math.min(w/9,32)+14,CP.accent,7,6,'center');
+  [y+20,y+h-16].forEach(by=>{
+    for(let i=0,bw=w-28;i<bw;i+=5)
+      fRect(x+14+i,by,4,5,i%10===0?CP.primary:CP.dim,i%10===0?4:0);
   });
 }
 
-// 8. STATUS GRID
-function compStatusGrid(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['SYSTEM STATUS','OPERATIONAL DATA','FIELD ANALYSIS','MISSION PARAMS']));
-  const pad=10,ix=x+pad,iw=w-pad*2,iy=y+18,ih=h-28;
-  const cols=2, rows=Math.min(ri(5,9),Math.floor(ih/14));
-  const cw=iw/cols, rh=ih/rows;
+function compStatusGrid(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['SYSTEM STATUS','OPERATIONAL DATA','FIELD ANALYSIS','MISSION PARAMS']));
+  const pad=12,ix=x+pad,iw=w-pad*2,iy=y+20,ih=h-30;
+  const cols=2,rows=Math.min(det(4,10),Math.floor(ih/14));
+  const cw=iw/cols,rh=ih/rows;
   for(let r=0;r<rows;r++){
-    gLine(ix,iy+r*rh,ix+iw,iy+r*rh,p.dim,.5,0);
+    gLine(ix,iy+r*rh,ix+iw,iy+r*rh,CP.dim,.5,0);
     for(let c=0;c<cols;c++){
-      const fx=ix+c*cw, fy=iy+r*rh;
-      const field=rnd(V.field);
-      const val=Math.random()>.4
-        ?`${rf(0,999).toFixed(1)} ${rnd(V.unit)}`
-        :rnd(V.stat);
-      gText(field+':',fx,fy+11,p.dim==='#003d10'?'#008820':p.secondary,7,3);
-      gText(val,fx+cw*.45,fy+11,p.primary,7,5);
+      const fx=ix+c*cw,fy=iy+r*rh;
+      const val=Math.random()>.4?`${rf(0,999).toFixed(1)} ${rnd(V.unit)}`:rnd(V.stat);
+      gText(rnd(V.field)+':',fx,fy+11,CP.dim==='#003d10'?'#008820':CP.secondary,7,3);
+      gText(val,fx+cw*.45,fy+11,CP.primary,7,5);
     }
   }
-  gText(fakeID(),ix+iw/2,iy+ih,p.accent,7,4,'center');
+  gText(fid(),ix+iw/2,iy+ih,CP.accent,7,4,'center');
 }
 
-// 9. WIREFRAME GLOBE
-function compWireframeGlobe(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['SPATIAL ANALYSIS','ORBITAL SCAN','FIELD PROJECTION','ENERGY MATRIX']));
-  const cx=x+w*.45, cy=y+h*.52, r=Math.min(w,h)*.36;
-  // Latitude ellipses
-  const lats=ri(6,10);
+function compWireframeGlobe(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['SPATIAL ANALYSIS','ORBITAL SCAN','FIELD PROJECTION','ENERGY MATRIX']));
+  const cx=x+w*.45,cy=y+h*.52,r=Math.min(w,h)*.38;
+  const lats=det(5,12);
   for(let i=0;i<=lats;i++){
     const lat=lerp(-Math.PI/2,Math.PI/2,i/lats);
-    const ry2=Math.cos(lat)*r, ty=cy+Math.sin(lat)*r;
-    ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.8;
-    ctx.shadowColor=p.primary;ctx.shadowBlur=4;ctx.globalAlpha=.55;
+    const ry2=Math.cos(lat)*r,ty=cy+Math.sin(lat)*r;
+    ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.8*LW;
+    ctx.shadowColor=CP.primary;ctx.shadowBlur=4*GM;ctx.globalAlpha=.55;
     ctx.beginPath();ctx.ellipse(cx,ty,ry2,ry2*.28,0,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
-  // Longitude arcs
-  const lons=ri(8,14);
+  const lons=det(6,16);
   for(let i=0;i<lons;i++){
     const lon=(i/lons)*Math.PI*2;
-    ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.8;
-    ctx.shadowColor=p.primary;ctx.shadowBlur=4;ctx.globalAlpha=.45;
+    ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.8*LW;
+    ctx.shadowColor=CP.primary;ctx.shadowBlur=4*GM;ctx.globalAlpha=.45;
     ctx.beginPath();
     for(let t=0;t<=60;t++){
       const a=(t/60)*Math.PI*2;
-      const px=cx+r*Math.sin(a)*Math.cos(lon);
-      const py=cy+r*Math.cos(a);
+      const px=cx+r*Math.sin(a)*Math.cos(lon),py=cy+r*Math.cos(a);
       t===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
     }
     ctx.closePath();ctx.stroke();ctx.restore();
   }
-  // Equator accent
-  ctx.save();ctx.strokeStyle=p.accent;ctx.lineWidth=1.5;
-  ctx.shadowColor=p.accent;ctx.shadowBlur=10;
+  ctx.save();ctx.strokeStyle=CP.accent;ctx.lineWidth=1.5*LW;
+  ctx.shadowColor=CP.accent;ctx.shadowBlur=10*GM;
   ctx.beginPath();ctx.ellipse(cx,cy,r,r*.28,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-  // Floating labels
-  const lbls=[...V.chem,...V.misc].sort(()=>Math.random()-.5).slice(0,ri(4,7));
+  const lbls=[...V.chem,...V.misc].sort(()=>Math.random()-.5).slice(0,det(3,8));
   lbls.forEach((lbl,i)=>{
-    const a=(i/lbls.length)*Math.PI*2;
-    const dist=r*rf(1.12,1.65);
-    const lx=cx+Math.cos(a)*dist, ly=cy+Math.sin(a)*dist*.7;
-    gText(lbl,lx,ly,p.accent,7,5);
-    gLine(lx,ly-4,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,p.primary,.5,2);
+    const a=(i/lbls.length)*Math.PI*2,dist=r*rf(1.12,1.65);
+    const lx=cx+Math.cos(a)*dist,ly=cy+Math.sin(a)*dist*.7;
+    gText(lbl,lx,ly,CP.accent,7,5);
+    gLine(lx,ly-4,cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,CP.primary,.5,2);
   });
-  // Corner readouts
   [[ri(10,99),ri(10,99),ri(100,999)],[ri(10,99),ri(10,99),ri(100,999)],[ri(10,99),ri(10,99),ri(100,999)]]
-    .forEach(([a,b,c],i)=>gText(`${a}:${b}-${c}`,x+w-10,y+24+i*12,p.primary,8,4,'right'));
-  gText('TOWARDS',x+8,y+22,p.secondary,7,3);
-  gText('GALACTIC',x+8,y+32,p.secondary,7,3);
-  gText('CENTRE',x+8,y+42,p.secondary,7,3);
+    .forEach(([a,b,c],i)=>gText(`${a}:${b}-${c}`,x+w-10,y+24+i*12,CP.primary,8,4,'right'));
+  gText('TOWARDS',x+8,y+22,CP.secondary,7,3);
+  gText('GALACTIC',x+8,y+32,CP.secondary,7,3);
+  gText('CENTRE',x+8,y+42,CP.secondary,7,3);
 }
 
-// 10. SPECTRUM ANALYZER
-function compSpectrum(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['FREQ ANALYSIS','SPECTRUM MONITOR','EMISSION SCAN','SIGNAL POWER']));
-  const pad=12,ix=x+pad,iw=w-pad*2,iy=y+20,ih=h-36;
-  const bc=Math.min(ri(20,36),Math.floor(iw/5));
+function compSpectrum(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['FREQ ANALYSIS','SPECTRUM MONITOR','EMISSION SCAN','SIGNAL POWER']));
+  const pad=14,ix=x+pad,iw=w-pad*2,iy=y+22,ih=h-38;
+  const bc=Math.min(det(16,40),Math.floor(iw/5));
   const bw=(iw-(bc-1))/bc;
   for(let i=0;i<bc;i++){
     const bx=ix+i*(bw+1);
     const bell=Math.exp(-Math.pow((i/bc-.5)*3,2));
-    const bh=(bell*.65+Math.random()*.35)*ih;
-    const by=iy+ih-bh;
-    const t=bh/ih;
-    const c=t<.35?p.primary:t<.7?p.accent:'#ff2200';
-    fillRect(bx,by,bw,bh,c,5);
-    fillRect(bx,by-2,bw,1.5,'#ffffff',6);
+    const bh=(bell*.65+Math.random()*.35)*ih,by=iy+ih-bh;
+    const t=bh/ih,c=t<.35?CP.primary:t<.7?CP.accent:'#ff2200';
+    fRect(bx,by,bw,bh,c,5);
+    fRect(bx,by-2,bw,1.5,'#fff',6);
   }
-  gLine(ix,iy+ih,ix+iw,iy+ih,p.primary,1,3);
-  gLine(ix,iy,ix,iy+ih,p.primary,1,3);
+  gLine(ix,iy+ih,ix+iw,iy+ih,CP.primary,1,3);
+  gLine(ix,iy,ix,iy+ih,CP.primary,1,3);
   ['100Hz','1kHz','10kHz','100kHz'].forEach((l,i)=>
-    gText(l,ix+(i/3)*iw,iy+ih+11,p.primary,6,3,'center'));
-  gText(`WXR / GK-${ri(10,99)}`,ix+iw*.6,iy+10,p.accent,7,4,'right');
+    gText(l,ix+(i/3)*iw,iy+ih+11,CP.primary,6,3,'center'));
+  gText(`WXR / GK-${ri(10,99)}`,ix+iw*.6,iy+10,CP.accent,7,4,'right');
 }
 
-// 11. CIRCUIT / MAGI DISPLAY
-function compCircuit(x,y,w,h,p){
-  const sys=rnd(V.name), num=pad2(ri(0,9));
-  const title=`${rnd(['DANANG','TOKYO','BERLIN','ARCTIC'])}-TYPE-${rnd(['A','B','C'])} DEFENSE SCREEN on ${sys}-${num} ${rnd(['ORIGINAL','BACKUP'])}`;
-  panelBorder(x,y,w,h,p,title);
-  const cx=x+w/2, cy=y+h/2, mr=Math.min(w,h)*.44;
-  // Segmented rings
-  const rings=ri(5,8);
+function compCircuit(x,y,w,h){
+  const sys=rnd(V.name),num=p2(ri(0,9));
+  panelBorder(x,y,w,h,`${rnd(['DANANG','TOKYO','BERLIN','ARCTIC'])}-TYPE-${rnd(['A','B','C'])} DEFENSE SCREEN on ${sys}-${num} ${rnd(['ORIGINAL','BACKUP'])}`);
+  const cx=x+w/2,cy=y+h/2,mr=Math.min(w,h)*.44;
+  const rings=det(4,9);
   for(let i=1;i<=rings;i++){
-    const ri2=mr*i/rings;
-    const segs=ri(16,32);
+    const ri2=mr*i/rings,segs=det(12,36);
     for(let s=0;s<segs;s++){
-      const a1=(s/segs)*Math.PI*2-.01, a2=((s+.84)/segs)*Math.PI*2;
-      ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=i===rings?2:1;
-      ctx.shadowColor=p.primary;ctx.shadowBlur=i===rings?8:3;ctx.globalAlpha=.55;
+      const a1=(s/segs)*Math.PI*2-.01,a2=((s+.84)/segs)*Math.PI*2;
+      ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=(i===rings?2:1)*LW;
+      ctx.shadowColor=CP.primary;ctx.shadowBlur=(i===rings?8:3)*GM;ctx.globalAlpha=.55;
       ctx.beginPath();ctx.arc(cx,cy,ri2,a1,a2);ctx.stroke();ctx.restore();
     }
   }
-  // Center diamond
   const ds=mr*.36;
-  ctx.save();ctx.strokeStyle=p.accent;ctx.lineWidth=2;ctx.shadowColor=p.accent;ctx.shadowBlur=14;
+  ctx.save();ctx.strokeStyle=CP.accent;ctx.lineWidth=2*LW;ctx.shadowColor=CP.accent;ctx.shadowBlur=14*GM;
   ctx.beginPath();
   for(let i=0;i<=4;i++){
     const a=(i/4)*Math.PI*2-Math.PI/4;
-    i===0?ctx.moveTo(cx+Math.cos(a)*ds,cy+Math.sin(a)*ds)
-         :ctx.lineTo(cx+Math.cos(a)*ds,cy+Math.sin(a)*ds);
+    i===0?ctx.moveTo(cx+Math.cos(a)*ds,cy+Math.sin(a)*ds):ctx.lineTo(cx+Math.cos(a)*ds,cy+Math.sin(a)*ds);
   }
   ctx.stroke();ctx.restore();
-  gText(rnd(['MELCHIOR-1','CASPAR-2','BALTHASAR-3']),cx,cy-15,p.accent,7,5,'center');
-  gText(`${sys}-${num}`,cx,cy+1,p.primary,10,8,'center');
-  gText(rnd(V.neuro),cx,cy+14,p.accent,7,5,'center');
-  // Timers
-  const t1=`${pad3(ri(0,999))},${pad3(ri(0,999))} sec.`, t2=`${pad3(ri(0,99))},${pad3(ri(0,999))} sec.`;
-  gText('TIME REMAINING TO COLLAPSE',x+10,y+h-22,p.accent,7,5);
-  gText(t1,x+10,y+h-10,p.accent,9,7);
-  gText('TIME SINCE SCREEN RAISED',x+w-10,y+h-22,p.accent,7,5,'right');
-  gText(t2,x+w-10,y+h-10,p.accent,9,7,'right');
+  gText(rnd(['MELCHIOR-1','CASPAR-2','BALTHASAR-3']),cx,cy-15,CP.accent,7,5,'center');
+  gText(`${sys}-${num}`,cx,cy+1,CP.primary,11,9,'center');
+  gText(rnd(V.neuro),cx,cy+15,CP.accent,7,5,'center');
+  const t1=`${p3(ri(0,999))},${p3(ri(0,999))} sec.`,t2=`${p3(ri(0,99))},${p3(ri(0,999))} sec.`;
+  gText('TIME REMAINING TO COLLAPSE',x+10,y+h-22,CP.accent,7,5);
+  gText(t1,x+10,y+h-10,CP.accent,9,7);
+  gText('TIME SINCE SCREEN RAISED',x+w-10,y+h-22,CP.accent,7,5,'right');
+  gText(t2,x+w-10,y+h-10,CP.accent,9,7,'right');
 }
 
-// 12. MILITARY MAP
-function compMap(x,y,w,h,p){
-  panelBorder(x,y,w,h,p,rnd(['TACTICAL MAP','AREA SURVEY','BATTLEFIELD DISP','TERRAIN ANALYSIS']));
-  const pad=12,ix=x+pad,iw=w-pad*2,iy=y+18,ih=h-28;
-  // Grid
-  ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.4;ctx.globalAlpha=.3;ctx.shadowColor=p.primary;ctx.shadowBlur=1;
-  for(let i=0;i<=12;i++){gLine(ix+(i/12)*iw,iy,ix+(i/12)*iw,iy+ih,p.primary,.3,1);}
-  for(let i=0;i<=10;i++){gLine(ix,iy+(i/10)*ih,ix+iw,iy+(i/10)*ih,p.primary,.3,1);}
+function compMap(x,y,w,h){
+  panelBorder(x,y,w,h,rnd(['TACTICAL MAP','AREA SURVEY','BATTLEFIELD DISPLAY','TERRAIN ANALYSIS']));
+  const pad=14,ix=x+pad,iw=w-pad*2,iy=y+20,ih=h-30;
+  const gc=det(6,16);
+  ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.3;ctx.globalAlpha=.3;
+  for(let i=0;i<=gc;i++){gLine(ix+(i/gc)*iw,iy,ix+(i/gc)*iw,iy+ih,CP.primary,.3,1);}
+  for(let i=0;i<=gc;i++){gLine(ix,iy+(i/gc)*ih,ix+iw,iy+(i/gc)*ih,CP.primary,.3,1);}
   ctx.restore();
-  // Contour blobs (rough topographic shapes)
-  const blobs=ri(3,6);
-  for(let b=0;b<blobs;b++){
-    const bx=ix+rf(.1,.85)*iw, by=iy+rf(.1,.85)*ih;
-    const br=rf(20,60);
-    const contours=ri(2,5);
-    for(let c=0;c<contours;c++){
+  for(let b=0;b<det(3,7);b++){
+    const bx=ix+rf(.1,.85)*iw,by=iy+rf(.1,.85)*ih,br=rf(18,60);
+    for(let c=0;c<det(2,5);c++){
       const cr=br*(1-c*.15);
-      ctx.save();ctx.strokeStyle=p.primary;ctx.lineWidth=.8;
-      ctx.shadowColor=p.primary;ctx.shadowBlur=3;ctx.globalAlpha=.5;
+      ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.8*LW;
+      ctx.shadowColor=CP.primary;ctx.shadowBlur=3*GM;ctx.globalAlpha=.5;
       ctx.beginPath();
       const pts=ri(8,16);
       for(let i=0;i<=pts;i++){
-        const a=(i/pts)*Math.PI*2;
-        const jitter=1+(.3-Math.random()*.6);
-        const px=bx+Math.cos(a)*cr*jitter, py=by+Math.sin(a)*cr*jitter*.6;
-        i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+        const a=(i/pts)*Math.PI*2,jt=1+(.3-Math.random()*.6);
+        i===0?ctx.moveTo(bx+Math.cos(a)*cr*jt,by+Math.sin(a)*cr*jt*.6)
+             :ctx.lineTo(bx+Math.cos(a)*cr*jt,by+Math.sin(a)*cr*jt*.6);
       }
       ctx.closePath();ctx.stroke();ctx.restore();
     }
   }
-  // Targeting reticle
-  const tx=ix+iw*rf(.2,.8), ty=iy+ih*rf(.2,.8);
-  ctx.save();ctx.strokeStyle=p.accent;ctx.lineWidth=1.2;ctx.shadowColor=p.accent;ctx.shadowBlur=10;
+  const tx=ix+iw*rf(.2,.8),ty=iy+ih*rf(.2,.8);
+  ctx.save();ctx.strokeStyle=CP.accent;ctx.lineWidth=1.2*LW;ctx.shadowColor=CP.accent;ctx.shadowBlur=10*GM;
   ctx.beginPath();ctx.arc(tx,ty,14,0,Math.PI*2);ctx.stroke();
   ctx.beginPath();ctx.arc(tx,ty,4,0,Math.PI*2);ctx.stroke();
   ctx.restore();
-  gLine(tx-22,ty,tx+22,ty,p.accent,1,4);
-  gLine(tx,ty-22,tx,ty+22,p.accent,1,4);
-  // Data panel
-  const dp=ix+iw+4;
-  const fields=['POS INIT M/G','W 001','03868 FT','GPS FOM: OS','GT:','DATE:','TIMELINE:'];
-  fields.forEach((f,i)=>gText(f,x+w-iw*.45,iy+i*13,p.primary,7,4));
-  gText('LOADED VERIFIED',x+w-iw*.1,iy+20,p.secondary,7,5,'right');
+  gLine(tx-22,ty,tx+22,ty,CP.accent,1,4);
+  gLine(tx,ty-22,tx,ty+22,CP.accent,1,4);
+  ['POS INIT M/G','W 001','03868 FT','GPS FOM: OS','GT:','DATE:','TIMELINE:'].forEach((f,i)=>
+    gText(f,x+w-iw*.44,iy+i*13,CP.primary,7,4));
+  gText('LOADED VERIFIED',x+w-10,iy+20,CP.secondary,7,5,'right');
   ['1. LOBL','2. LOBL','3. LOBL','4. LOBL'].forEach((l,i)=>
-    gText(l,x+w-iw*.45,iy+ih-40+i*11,p.primary,7,4));
-  gText('CURRENT FIRE MODE:',x+w-iw*.45,iy+ih-55,p.accent,7,5);
+    gText(l,x+w-iw*.44,iy+ih-40+i*11,CP.primary,7,4));
+  gText('CURRENT FIRE MODE:',x+w-iw*.44,iy+ih-54,CP.accent,7,5);
 }
 
-// ── LAYOUT ENGINE ─────────────────────────────────────────────
-const COMPS = [
-  compBarMeters, compDataTable, compRadar, compOscilloscope,
-  compFanGraph,  compNodeTree,  compCountdown, compStatusGrid,
-  compWireframeGlobe, compSpectrum, compCircuit, compMap,
+// ── 3D MODEL ─────────────────────────────────────────────────
+function parseOBJ(text){
+  const verts=[],edgeSet=new Set();
+  text.split('\n').forEach(line=>{
+    const p=line.trim().split(/\s+/);
+    if(p[0]==='v'){
+      verts.push([parseFloat(p[1]),parseFloat(p[2]),parseFloat(p[3])]);
+    } else if(p[0]==='f'){
+      const idx=p.slice(1).map(s=>parseInt(s.split('/')[0])-1);
+      for(let i=0;i<idx.length;i++){
+        const a=idx[i],b=idx[(i+1)%idx.length];
+        if(a>=0&&b>=0&&a!==b){
+          const k=a<b?`${a},${b}`:`${b},${a}`;edgeSet.add(k);
+        }
+      }
+    }
+  });
+  const edges=[...edgeSet].map(k=>k.split(',').map(Number));
+  return {verts,edges};
+}
+
+function parseSTLAscii(text){
+  const verts=[],edges=[];
+  let tv=[];
+  text.split('\n').forEach(line=>{
+    const p=line.trim().split(/\s+/);
+    if(p[0]==='vertex'){
+      tv.push([parseFloat(p[1]),parseFloat(p[2]),parseFloat(p[3])]);
+      if(tv.length===3){
+        const b=verts.length;
+        verts.push(...tv);
+        edges.push([b,b+1],[b+1,b+2],[b+2,b]);
+        tv=[];
+      }
+    }
+  });
+  return {verts,edges};
+}
+
+function parseSTLBinary(buf){
+  const view=new DataView(buf),tc=view.getUint32(80,true);
+  const verts=[],edges=[];
+  for(let i=0;i<tc&&i<20000;i++){
+    const off=84+i*50,b=verts.length;
+    for(let v=0;v<3;v++){
+      const vo=off+12+v*12;
+      verts.push([view.getFloat32(vo,true),view.getFloat32(vo+4,true),view.getFloat32(vo+8,true)]);
+    }
+    edges.push([b,b+1],[b+1,b+2],[b+2,b]);
+  }
+  return {verts,edges};
+}
+
+function normalizeModel(m){
+  const cx=m.verts.reduce((s,v)=>s+v[0],0)/m.verts.length;
+  const cy=m.verts.reduce((s,v)=>s+v[1],0)/m.verts.length;
+  const cz=m.verts.reduce((s,v)=>s+v[2],0)/m.verts.length;
+  const c=m.verts.map(v=>[v[0]-cx,v[1]-cy,v[2]-cz]);
+  const maxR=Math.max(...c.map(v=>Math.sqrt(v[0]**2+v[1]**2+v[2]**2)));
+  const sc=maxR>0?1/maxR:1;
+  m.verts=c.map(v=>[v[0]*sc,v[1]*sc,v[2]*sc]);
+  // limit edges
+  const MAX=5000;
+  if(m.edges.length>MAX){
+    const step=Math.ceil(m.edges.length/MAX);
+    m.edges=m.edges.filter((_,i)=>i%step===0);
+  }
+}
+
+function comp3DModel(x,y,w,h){
+  if(!S.model){
+    panelBorder(x,y,w,h,'3D MODEL VIEWER');
+    gText('NO MODEL LOADED',x+w/2,y+h/2-10,CP.dim,11,4,'center');
+    gText('USE ↑ 3D MODEL TO UPLOAD .OBJ OR .STL',x+w/2,y+h/2+10,CP.dim,8,3,'center');
+    return;
+  }
+  panelBorder(x,y,w,h,'3D MODEL ANALYSIS');
+  const cx=x+w/2,cy=y+h/2,scale=Math.min(w,h)*.4;
+  const {verts,edges}=S.model;
+  const rx=S.modelRot.x,ry=S.modelRot.y;
+  const cosX=Math.cos(rx),sinX=Math.sin(rx),cosY=Math.cos(ry),sinY=Math.sin(ry);
+  const fov=2.5;
+  const proj=verts.map(([vx,vy,vz])=>{
+    const px=vx*cosY+vz*sinY,rz0=-vx*sinY+vz*cosY;
+    const py=vy*cosX-rz0*sinX,rz=vy*sinX+rz0*cosX;
+    const d=fov/(fov+rz+1.5);
+    return[cx+px*scale*d,cy-py*scale*d,rz];
+  });
+  edges.forEach(([a,b])=>{
+    if(a>=proj.length||b>=proj.length)return;
+    const [ax,ay,az]=proj[a],[bx,by,bz]=proj[b];
+    const avgZ=(az+bz)/2;
+    const alpha=Math.max(.08,Math.min(.95,(avgZ+1)/2));
+    ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=lerp(.4,1,alpha)*LW;
+    ctx.shadowColor=CP.primary;ctx.shadowBlur=lerp(1,8,alpha)*GM;
+    ctx.globalAlpha=alpha;
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.restore();
+  });
+  // floating labels
+  const lblCount=det(3,7);
+  for(let i=0;i<lblCount;i++){
+    const a=(i/lblCount)*Math.PI*2,dist=scale*rf(1.05,1.4);
+    const lx=cx+Math.cos(a)*dist,ly=cy+Math.sin(a)*dist*.7;
+    gText(rnd([...V.neuro,...V.field]),lx,ly,CP.accent,7,5);
+    gLine(lx,ly-4,cx+Math.cos(a)*scale*.95,cy+Math.sin(a)*scale*.95*.7,CP.primary,.4,2);
+  }
+  // corner data
+  gText(fid(),x+w-10,y+h-10,CP.dim,7,0,'right');
+  gText(`ROT X:${(rx*180/Math.PI).toFixed(1)}° Y:${(ry*180/Math.PI).toFixed(1)}°`,x+10,y+h-10,CP.dim,7,0);
+}
+
+// ── COMPONENT REGISTRY ───────────────────────────────────────
+const COMPS=[
+  {name:'BAR METERS',   fn:compBarMeters},
+  {name:'DATA TABLE',   fn:compDataTable},
+  {name:'RADAR',        fn:compRadar},
+  {name:'OSCILLOSCOPE', fn:compOscilloscope},
+  {name:'FAN GRAPH',    fn:compFanGraph},
+  {name:'NODE TREE',    fn:compNodeTree},
+  {name:'COUNTDOWN',    fn:compCountdown},
+  {name:'STATUS GRID',  fn:compStatusGrid},
+  {name:'GLOBE',        fn:compWireframeGlobe},
+  {name:'SPECTRUM',     fn:compSpectrum},
+  {name:'CIRCUIT',      fn:compCircuit},
+  {name:'TACT MAP',     fn:compMap},
+  {name:'3D MODEL',     fn:comp3DModel},
 ];
 
-function layoutPanels(cols,rows,W,H){
-  const m=8,g=4;
-  const pw=(W-m*2-g*(cols-1))/cols;
-  const ph=(H-m*2-g*(rows-1))/rows;
-  const panels=[];
-  for(let r=0;r<rows;r++)
-    for(let c=0;c<cols;c++)
-      panels.push({x:m+c*(pw+g),y:m+r*(ph+g),w:pw,h:ph});
-  return panels;
+// ── POST-PROCESS ─────────────────────────────────────────────
+function postProcess(W,H){
+  // scanlines
+  const sa=lerp(0,.22,S.retro);
+  if(sa>.01){
+    ctx.save();
+    for(let sy=0;sy<H;sy+=3){ctx.fillStyle=`rgba(0,0,0,${sa})`;ctx.fillRect(0,sy,W,1);}
+    ctx.restore();
+  }
+  // phosphor dots (retro noise)
+  if(S.retro>.45){
+    const dc=Math.round(W*H/2500*(S.retro-.45)*1.8);
+    ctx.save();
+    for(let i=0;i<dc;i++){
+      ctx.fillStyle=`rgba(255,255,255,${Math.random()*.04})`;
+      ctx.fillRect(Math.random()*W,Math.random()*H,1,1);
+    }
+    ctx.restore();
+  }
+  // vignette
+  const vs=lerp(.08,.65,S.retro);
+  const vig=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.85);
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,`rgba(0,0,0,${vs})`);
+  ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+  // futuristic: subtle precision grid
+  if(S.retro<.35){
+    const ga=lerp(.07,0,S.retro/.35);
+    ctx.save();ctx.strokeStyle=CP.primary;ctx.lineWidth=.3;ctx.globalAlpha=ga;
+    for(let gx=0;gx<W;gx+=40){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
+    for(let gy=0;gy<H;gy+=40){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
+    ctx.restore();
+  }
+  // timestamp
+  gText(`SYS:${fid()}  ${new Date().toISOString().slice(0,19).replace('T',' ')}`,10,H-8,CP.dim,7,0);
 }
 
-function generate(){
-  canvas.width =window.innerWidth;
-  canvas.height=window.innerHeight;
-  const W=canvas.width, H=canvas.height;
-
-  const pal=rnd(PALETTES);
-  // Update button color to match palette
-  document.querySelectorAll('.btn').forEach(b=>{
-    b.style.borderColor=pal.primary;
-    b.style.color=pal.primary;
-    b.style.textShadow=`0 0 8px ${pal.primary}`;
-    b.style.boxShadow=`0 0 8px ${pal.primary}33`;
-  });
-  document.getElementById('hint').style.color=pal.dim;
-
-  // Layout options
-  const layouts=[[2,2],[2,3],[3,2],[3,3],[4,2],[2,4],[4,3],[3,4]];
-  const [cols,rows]=rnd(layouts);
-
-  // Background
+// ── RENDER ───────────────────────────────────────────────────
+function render(){
+  CP=PALS[S.pal];
+  GM=lerp(.15,1.5,S.retro);
+  LW=lerp(.6,1.4,S.retro);
+  const W=canvas.width,H=canvas.height;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  // Subtle bg grid
-  ctx.save();ctx.strokeStyle='#050505';ctx.lineWidth=.5;
+  // bg grid
+  ctx.save();ctx.strokeStyle='#060606';ctx.lineWidth=.5;
   for(let gx=0;gx<W;gx+=24){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke();}
   for(let gy=0;gy<H;gy+=24){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
   ctx.restore();
-
-  // Panels
-  const panels=layoutPanels(cols,rows,W,H);
-  const shuffled=[...COMPS].sort(()=>Math.random()-.5);
-  panels.forEach((pn,i)=>shuffled[i%shuffled.length](pn.x,pn.y,pn.w,pn.h,pal));
-
-  // Scanlines
-  ctx.save();
-  for(let sy=0;sy<H;sy+=3){ctx.fillStyle='rgba(0,0,0,.1)';ctx.fillRect(0,sy,W,1);}
-  ctx.restore();
-
-  // Vignette
-  const vig=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.85);
-  vig.addColorStop(0,'rgba(0,0,0,0)');
-  vig.addColorStop(1,'rgba(0,0,0,.65)');
-  ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
-
-  // Timestamp watermark
-  const ts=new Date().toISOString().replace('T',' ').slice(0,19);
-  gText(`SYS:${fakeID()}  ${ts}`,10,H-8,pal.dim,7,0);
+  COMPS[S.comp].fn(10,10,W-20,H-20);
+  postProcess(W,H);
 }
 
+// ── UI UPDATE ────────────────────────────────────────────────
+function updateUI(){
+  const pal=PALS[S.pal];
+  document.body.style.setProperty('--pc',pal.primary);
+  document.body.style.setProperty('--dim',pal.dim);
+  document.getElementById('comp-name').textContent=COMPS[S.comp].name;
+  document.querySelectorAll('.pd').forEach((d,i)=>d.classList.toggle('on',i===S.pal));
+}
+function prevComp(){ S.comp=(S.comp-1+COMPS.length)%COMPS.length;updateUI();render(); }
+function nextComp(){ S.comp=(S.comp+1)%COMPS.length;updateUI();render(); }
+function randomize(){ render(); }
 function exportPNG(){
-  const link=document.createElement('a');
-  link.download=`anime-interface-${Date.now()}.png`;
-  link.href=canvas.toDataURL('image/png');
-  link.click();
+  const a=document.createElement('a');
+  a.download=`anime-interface-${Date.now()}.png`;
+  a.href=canvas.toDataURL('image/png');a.click();
 }
 
-window.addEventListener('load',generate);
-window.addEventListener('resize',generate);
-document.addEventListener('keydown',e=>{ if(e.code==='Space'){e.preventDefault();generate();} });
+// ── PALETTE SWATCHES ─────────────────────────────────────────
+const row=document.getElementById('pal-row');
+PALS.forEach((p,i)=>{
+  const d=document.createElement('div');
+  d.className='pd'+(i===0?' on':'');
+  d.style.background=p.primary;
+  d.title=p.name;
+  d.onclick=()=>{S.pal=i;updateUI();render();};
+  row.appendChild(d);
+});
+
+// ── MODEL UPLOAD ─────────────────────────────────────────────
+document.getElementById('mf').addEventListener('change',function(){
+  const file=this.files[0];if(!file)return;
+  document.getElementById('mname').textContent=file.name;
+  const ext=file.name.split('.').pop().toLowerCase();
+  const reader=new FileReader();
+  if(ext==='obj'){
+    reader.onload=e=>{
+      S.model=parseOBJ(e.target.result);
+      normalizeModel(S.model);
+      S.comp=COMPS.findIndex(c=>c.name==='3D MODEL');
+      updateUI();render();
+    };
+    reader.readAsText(file);
+  } else if(ext==='stl'){
+    reader.onload=e=>{
+      const buf=e.target.result;
+      const head=new Uint8Array(buf,0,256);
+      const hstr=String.fromCharCode(...head);
+      if(hstr.includes('facet')||hstr.toLowerCase().includes('solid')){
+        const txt=new TextDecoder().decode(buf);
+        if(txt.includes('facet normal')){
+          S.model=parseSTLAscii(txt);
+        } else {
+          S.model=parseSTLBinary(buf);
+        }
+      } else {
+        S.model=parseSTLBinary(buf);
+      }
+      normalizeModel(S.model);
+      S.comp=COMPS.findIndex(c=>c.name==='3D MODEL');
+      updateUI();render();
+    };
+    reader.readAsArrayBuffer(file);
+  }
+});
+
+// ── CANVAS SIZING ────────────────────────────────────────────
+function resize(){
+  canvas.width=canvas.offsetWidth;
+  canvas.height=canvas.offsetHeight;
+  render();
+}
+
+// ── DRAG TO ROTATE (3D model) ────────────────────────────────
+canvas.addEventListener('mousedown',e=>{
+  if(COMPS[S.comp].name==='3D MODEL'){
+    S.drag=true;S.lmx=e.clientX;S.lmy=e.clientY;
+  }
+});
+canvas.addEventListener('mousemove',e=>{
+  if(!S.drag)return;
+  S.modelRot.y+=(e.clientX-S.lmx)*.008;
+  S.modelRot.x+=(e.clientY-S.lmy)*.008;
+  S.lmx=e.clientX;S.lmy=e.clientY;
+  render();
+});
+canvas.addEventListener('mouseup',()=>S.drag=false);
+canvas.addEventListener('mouseleave',()=>S.drag=false);
+
+// touch support for mobile
+canvas.addEventListener('touchstart',e=>{
+  if(COMPS[S.comp].name==='3D MODEL'){
+    S.drag=true;S.lmx=e.touches[0].clientX;S.lmy=e.touches[0].clientY;
+  }
+},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  if(!S.drag)return;
+  S.modelRot.y+=(e.touches[0].clientX-S.lmx)*.008;
+  S.modelRot.x+=(e.touches[0].clientY-S.lmy)*.008;
+  S.lmx=e.touches[0].clientX;S.lmy=e.touches[0].clientY;
+  render();
+},{passive:true});
+canvas.addEventListener('touchend',()=>S.drag=false);
+
+// ── KEYBOARD ─────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();randomize();}
+  if(e.code==='ArrowLeft'){e.preventDefault();prevComp();}
+  if(e.code==='ArrowRight'){e.preventDefault();nextComp();}
+});
+
+// ── INIT ─────────────────────────────────────────────────────
+updateUI();
+window.addEventListener('load',resize);
+window.addEventListener('resize',resize);
 </script>
 </body>
 </html>
